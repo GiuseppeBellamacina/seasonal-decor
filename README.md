@@ -27,6 +27,20 @@ Winter is the first one: snow falls, the mouse stirs it, and it piles up on the 
 
 The plugin reads and sends no data. It replaces any theme another plugin set. Disable it to get the plain background back.
 
+## On a web page
+
+Early version, not published yet. Copy `web/winter.js`:
+
+```html
+<div data-snow>Snow settles on me</div>
+<script src="winter.js"></script>
+<script>
+  const stop = CosmicSeasons.winter() // options: surfaces, zIndex, flakes
+</script>
+```
+
+Try it by opening `web/index.html`. Check it with `node web/winter.check.mjs`.
+
 ## License
 
 [MIT](LICENSE)
