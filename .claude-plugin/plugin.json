@@ -1,0 +1,14 @@
+{
+  "name": "cosmic-seasons",
+  "displayName": "Cosmic Seasons",
+  "version": "0.1.0",
+  "description": "Seasonal scenes behind your Claude Code conversation in the desktop app. Winter: snow that piles up on the prompt box, that you can dig, roll into snowballs and stack into snowmen.",
+  "author": {
+    "name": "Giuseppe Bellamacina",
+    "url": "https://github.com/GiuseppeBellamacina"
+  },
+  "homepage": "https://github.com/GiuseppeBellamacina/cosmic-seasons",
+  "repository": "https://github.com/GiuseppeBellamacina/cosmic-seasons",
+  "license": "MIT",
+  "keywords": ["theme", "seasonal", "snow", "winter", "decoration", "mod"]
+}
