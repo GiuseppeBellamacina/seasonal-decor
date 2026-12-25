@@ -2,10 +2,10 @@
 // Snow piles on the prompt box and on the floor; drag through it to dig, press
 // on it to scoop a snowball, roll it to grow it, drop balls on each other to
 // build a snowman. Fling the pointer through the air and the blizzard follows.
-// Everything is in points, y up.
+// The x top right closes it for the session. Everything is in points, y up.
 import {
   abs, atan, buffer, clamp, composer, cos, dot, dt, exp, first, floor, fract, fresh, length, max, min, mix,
-  picture, pointers, scene, shader, shapes, sin, size, smoothstep, time, vec2, vec3, vec4,
+  picture, pointers, scene, shader, shapes, sin, size, smoothstep, time, values, vec2, vec3, vec4,
   type Buffer,
 } from 'claude-code/shader'
 
@@ -18,6 +18,13 @@ const MAX_R = 32.5 // radius of the 5300 mass at which a ball topples
 const HEAD_R = 10.5 // a stack's base needs this radius to make a snowman
 const FACE_DELAY = 0.25
 const BURST_SPEED = 470
+
+// The plugin's settings, 1 on and 0 off: dig, snowballs and snowmen; the pointer's
+// wind; snow piling up on the box and the floor.
+const opts = values({ play: [0, 1], wind: [0, 1], pile: [0, 1] })
+
+// The close button, top right; register.tsx hears the click on the same spot.
+const CLOSE = { x: 0.965, y: 0.08 } // of the width and height, from the top left, as in register.tsx
 
 const hash = (n: number) => fract(sin(n * 127.1 + 311.7) * 43758.5453)
 
@@ -73,7 +80,7 @@ function drift(col: number, row: number) {
   // snowfall: the box fills in a minute or two, the floor more slowly
   const bumps = 0.75 + 0.25 * sin(x * 0.031 + 1.7) * sin(x * 0.0113 + 0.4)
   const edge = min(x - (onBox ? c.x : 0), (onBox ? c.z : size.x) - x)
-  const most = (onBox ? 28 : 40) * bumps * smoothstep(onBox ? 2 : -30, onBox ? 26 : 60, edge)
+  const most = opts.pile * (onBox ? 28 : 40) * bumps * smoothstep(onBox ? 2 : -30, onBox ? 26 : 60, edge)
   h += (most - h) * (onBox ? 0.012 : 0.004) * dt
 
   // slump toward the neighbours
@@ -85,11 +92,11 @@ function drift(col: number, row: number) {
   for (const q of pointers) {
     const d = abs(x - q.at.x)
     const moved = length(vec2(q.at - q.was))
-    if (q.gone <= 0 && d < 24 && moved > 0.5 && q.at.y > base - 10 && q.at.y < base + h + 6) {
+    if (opts.play > 0.5 && q.gone <= 0 && d < 24 && moved > 0.5 && q.at.y > base - 10 && q.at.y < base + h + 6) {
       h = min(h, max(0, q.at.y - base) + (d * d) / 30)
     }
     // a press on the snow scoops a ball out of it
-    if (q.down > 0.5 && q.age <= 0 && d < 14 && abs(q.at.y - base - h * 0.5) < h * 0.5 + 8) h -= 7 * (1 - d / 14)
+    if (opts.play > 0.5 && q.down > 0.5 && q.age <= 0 && d < 14 && abs(q.at.y - base - h * 0.5) < h * 0.5 + 8) h -= 7 * (1 - d / 14)
   }
 
   for (let i = 0; i < BALLS; i++) {
@@ -118,7 +125,7 @@ function weather() {
   let gust = 0
   for (const q of pointers) {
     const v = vec2((q.at - q.was) / max(dt, 0.008))
-    if (q.gone <= 0 && length(v) > 220) {
+    if (opts.wind > 0.5 && q.gone <= 0 && length(v) > 220) {
       target = vec2(clamp(v.x * 0.55, -650, 650), clamp(v.y * 0.25, -200, 200))
       gust = 1
     }
@@ -134,7 +141,7 @@ function dig() {
   for (const q of pointers) {
     const g = groundAt(q.at.x, q.at.y)
     const moved = length(vec2(q.at - q.was))
-    if (q.gone <= 0 && moved > 1 && g.y > 2 && q.at.y > g.x - 4 && q.at.y < g.x + g.y + 4) {
+    if (opts.play > 0.5 && q.gone <= 0 && moved > 1 && g.y > 2 && q.at.y > g.x - 4 && q.at.y < g.x + g.y + 4) {
       return vec4(q.at, time, min(1, moved / 12))
     }
   }
@@ -144,7 +151,7 @@ function dig() {
 // The radius under pointer press q's spot if it lands on snow: what a scoop makes.
 function scoop(x: number, y: number) {
   const g = groundAt(x, y)
-  if (g.y < 4 || y < g.x - 8 || y > g.x + g.y + 8) return 0
+  if (opts.play < 0.5 || g.y < 4 || y < g.x - 8 || y > g.x + g.y + 8) return 0
   return clamp(4 + g.y * 0.22, 5, 10)
 }
 
@@ -368,7 +375,7 @@ const flakes: Buffer = buffer({ size: [FLAKES, 1], float: 32, filter: 'nearest' 
   // and swirl round a pointer swept past them
   for (const q of pointers) {
     const d = length(vec2(vec2(was.x, was.y) - q.at))
-    if (q.gone <= 0 && d < 90) v = vec2(v + (q.at - q.was) * (1 - d / 90) * 1.8)
+    if (opts.wind > 0.5 && q.gone <= 0 && d < 90) v = vec2(v + (q.at - q.was) * (1 - d / 90) * 1.8)
   }
   let x = was.x + v.x * dt
   let y = was.y + v.y * dt
@@ -388,6 +395,15 @@ const banks = picture(p => {
   const c = box()
   const x = p.point.x
   const y = p.point.y
+  // the close button: a soft disc with an x
+  const k = vec2(x - CLOSE.x * size.x, y - (1 - CLOSE.y) * size.y)
+  if (length(k) < 12) {
+    const ink = mix(0.92, 0.25, lightAt(p.uv))
+    const disc = smoothstep(12, 11, length(k)) * 0.35
+    const cross = smoothstep(1.4, 0.6, min(abs(k.x - k.y), abs(k.x + k.y)) * 0.7071) * smoothstep(6, 5, max(abs(k.x), abs(k.y)))
+    const a = max(disc, cross * 0.9)
+    return vec4(vec3(ink) * a, a)
+  }
   const g = hasBox() && x > c.x && x < c.z && y > c.w - 2 ? vec2(c.w, depthAt(x, 1)) : vec2(0, depthAt(x, 0))
   const top = g.x + g.y
   if (g.y < 0.3 || y > top + 1.5) return vec4(0)

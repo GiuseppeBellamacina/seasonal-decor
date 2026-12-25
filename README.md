@@ -1,88 +1,103 @@
 # cosmic-seasons
 
-Seasonal scenes behind your Claude Code conversation in the Claude desktop app.
+Snow for the holidays, in two places:
 
-**Winter** — snow falls behind the conversation and piles up on the prompt box and along the bottom of the window.
+- **A Claude Code mod**: snow falls behind your conversation in the Claude desktop app, from 1 December to 7 January.
+- **A web library**: the same snow over any element of a website, as a web component, a React component or a Svelte action.
+
+In both, the snow piles up and you can play with it:
 
 - Move the pointer through the snow to dig it; crumbs fly up.
 - Fling the pointer through the air and the blizzard turns with it.
 - Press on the snow to scoop a snowball, drag it along the snow to grow it, let go to throw it.
-- Drop a ball gently onto a bigger one to stack it: a stack on a big enough base becomes a snowman with
-  coal eyes that follow the pointer, a carrot nose and stick arms; three tall, it gets a scarf.
+- Drop a ball gently onto a bigger one to stack it. A stack on a big enough base becomes a snowman with coal eyes that follow the pointer, a carrot nose and stick arms; three balls tall, it gets a scarf.
 - Too tall, too top-heavy or too big, and it topples into a heap. Throw a ball too hard and it bursts.
 
-**Summer** — a beach on the left slopes down to the sea on the right.
+## The Claude Code mod
 
-- Waves roll in from the right, rise near the shore, break in foam and spray and run up the sand;
-  now and then a big one runs much further.
-- Near the sand a beach spade follows the pointer: press to take a spadeful, let go over the beach to
-  pour it. Pour it on bare sand and a castle starts; pour more on it and it grows a level, bigger
-  each time: battlements and a flag, walls and side towers, a door and windows, cone roofs, outer
-  towers, a keep, and at the ninth level shells pressed into the walls.
-- A wave that reaches a castle slumps it into a heap of sand that sinks back into the beach, so
-  build up the beach, away from the water. Press on the sea to splash it.
+### Install
 
-## Season
-
-The `season` option picks the scene: `auto` (the default) shows summer from April to September and
-winter otherwise; `winter` or `summer` keeps one. Set it in `/plugin` → cosmic-seasons → configure, or in
-settings under `pluginConfigs`.
-
-## Install
-
-```
+```text
 /plugin marketplace add GiuseppeBellamacina/cosmic-plugins
 /plugin install cosmic-seasons@cosmic-plugins
 ```
 
-The scene plays in the desktop app (the Code tab). On mobile, with Reduce Motion, or where the GPU
-shader cannot play, a still snowy scene shows instead. The terminal and editors draw no backdrop.
+Where `/plugin` is not available, use a terminal:
 
-## On a web page
+```bash
+claude plugin marketplace add GiuseppeBellamacina/cosmic-plugins
+claude plugin install cosmic-seasons@cosmic-plugins
+```
 
-Both seasons also decorate any element of a site. In winter, snow falls over a wrapper and piles on
-the element you name (`box`); visitors dig it, roll snowballs and stack snowmen. In summer, a beach
-and a sea fill the wrapper's foot; visitors build sandcastles with the spade (the cursor turns into
-one near the sand) and the waves wash them away. `season` is `auto` (the default: summer April to
-September, as in the mod), `winter` or `summer`. It follows the page's light or dark background, or
-takes `theme="light"` / `theme="dark"`. Under Reduce Motion the sea holds still. Leave room at the
-wrapper's foot for the beach (about a third of its height).
+Then start a new session in the **Code** tab of the Claude desktop app. The snow falls behind the conversation and piles up on the prompt box and along the bottom of the window. The terminal and the editor extensions draw no backdrop, so there the mod does nothing. On mobile, with Reduce Motion on, or where the GPU cannot play the shader, a still snowy picture shows instead.
 
-**Any site, one script tag** (no build step):
+### Closing it
+
+Click the **×** in the top right corner of the window: the snow is gone for the rest of the session and comes back in the next one. To turn it off for good, switch off **Snow on** in the settings.
+
+### Settings
+
+The gear next to the plugin in `/plugin` (or the rows under the plugin in `/config`) holds the settings. A change applies at once.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Snow on | on | The master switch: off, no snow on any day. |
+| First day | `12-01` | The first day of snow, as month-day: `12-01` is 1 December. |
+| Last day | `01-07` | The last day of snow, as month-day. Earlier than the first day means across the new year. |
+| Snowballs and snowmen | on | Dig, scoop snowballs and stack snowmen. Off, the snow only falls and piles up. |
+| Pointer wind | on | The blizzard follows the pointer and the flakes swirl around it. |
+| Snow piles up | on | Snow settles on the prompt box and along the bottom. Off, it only falls (and there is none to scoop). |
+
+The days are your computer's local days. A date that is not month-day (such as `Dec 1`) falls back to the default.
+
+## The web library
+
+The snow falls over a wrapper element and piles on one element inside it (`box`), such as a card of your portfolio. Visitors can dig it, roll snowballs and stack snowmen. It follows the page's light or dark background, or takes `theme="light"` or `theme="dark"`. It needs no build step and has no dependencies.
+
+**Any site, one script tag:**
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/GiuseppeBellamacina/cosmic-seasons@main/web/element.js"></script>
 
-<cosmic-snow box=".card" season="summer">
+<cosmic-snow box=".card">
   <article class="card">...</article>
 </cosmic-snow>
 ```
 
-**React / Next.js**: `npm i github:GiuseppeBellamacina/cosmic-seasons`
+**React / Next.js:** `npm i github:GiuseppeBellamacina/cosmic-seasons`
 
 ```jsx
 'use client' // Next.js app router
 import { Snow } from 'cosmic-seasons/react'
 
-<Snow box=".card" season="summer"><article className="card">...</article></Snow>
+<Snow box=".card"><article className="card">...</article></Snow>
 ```
 
-**Svelte / SvelteKit**: same install
+**Svelte / SvelteKit:** the same install
 
 ```svelte
 <script>import { snow } from 'cosmic-seasons/svelte'</script>
-<section use:snow={{ box: '.card', season: 'summer' }}><article class="card">...</article></section>
+<section use:snow={{ box: '.card' }}><article class="card">...</article></section>
 ```
 
-**Plain JavaScript**: `import { attach } from 'cosmic-seasons'`, then
-`const stop = attach(wrapper, { box: '.card', season: 'auto' })`; call `stop()` to remove it.
+**Plain JavaScript:** `import { attach } from 'cosmic-seasons'`, then `const stop = attach(wrapper, { box: '.card' })`; call `stop()` to remove it.
 
-Without `box`, the element marked `data-snow-box` is used, else the wrapper's first child.
-`web/example.html` shows a winter card and a summer card.
+| Option | Default | What it does |
+| --- | --- | --- |
+| `box` | the element marked `data-snow-box`, else the wrapper's first child | A selector (or, in plain JavaScript, an element) inside the wrapper: the snow piles on it. |
+| `theme` | follows the background | `light` or `dark`. |
+
+Leave some room above the box for the snow to fall in, with padding on the wrapper. [`web/example.html`](web/example.html) shows a decorated card: serve the folder (for example `python -m http.server`) and open it.
+
+To pin a version, put a tag or a commit in place of `main` in the script URL, or after a `#` in the npm install (`github:GiuseppeBellamacina/cosmic-seasons#<commit>`).
 
 ## Develop
 
-- `hooks/winter.ts` and `hooks/summer.ts` are the GPU shaders; `hooks/register.tsx` picks the season and sets the backdrop.
+- `hooks/winter.ts` is the mod's GPU shader and `hooks/register.tsx` sets the backdrop, reads the settings and closes it on the ×.
 - `claude plugin validate .` checks the shader and prints its cost; `claude plugin test .` runs `tests/*.test.tsx`.
-- `src/engine/` is the readable port of the claude.ai snow engine, `src/summer/` the summer scene on a 2D canvas, `src/index.js` the entry that picks the season; `web/` wraps it as a web component, a React component and a Svelte action.
-- `node tests/visual/compare.mjs` (with `python -m http.server 8777` running and the original chunks in the git-ignored `neve/`) proves the port identical to the original.
+- `src/engine/` is a readable port of the snow engine of claude.ai; `web/` wraps it as a web component, a React component and a Svelte action.
+- `node tests/*.cross.mjs` and `node tests/visual/compare.mjs` check the port against the original minified chunks. They need those chunks in a `neve/` folder, which is not in the repository; `compare.mjs` also needs `python -m http.server 8777` running.
+
+## License
+
+MIT
