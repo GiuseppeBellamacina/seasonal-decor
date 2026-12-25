@@ -16,36 +16,33 @@ const WINTER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" p
 <path class="shade" d="M0 900V884C200 874 420 882 640 876S1100 872 1300 880 1520 878 1600 882V900Z"/>
 </svg>`
 
-// The still summer scene: sky in the page's tone, sea, a beach and a castle.
-// Its middle is always sky: summer.ts reads the page colour there.
+// The still summer scene: sky in the page's tone, a beach on the left sloping
+// to the sea on the right, a castle. Its middle is always sky: summer.ts reads
+// the page colour there.
 const SUMMER = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <style>
 .sky { fill: light-dark(#faf9f5, #262624) }
-.sea { fill: light-dark(#9ecdd9, #24475a) }
-.swell { fill: none; stroke: light-dark(#c7e3ea, #2e5a6b); stroke-width: 2 }
-.sand { fill: light-dark(#ead9b5, #8a7553) }
-.wet { fill: light-dark(#c8ab7a, #61523a) }
-.foam { fill: light-dark(#ffffff, #d1e0e5) }
-.door { fill: light-dark(#8f7a55, #4a3e2c) }
+.sea { fill: light-dark(#7fbfd0, #1c4a5a) }
+.sand { fill: light-dark(#ead9b5, #96805c) }
+.foam { fill: none; stroke: light-dark(#ffffff, #d6e6ec); stroke-width: 4; stroke-linecap: round }
+.door { fill: light-dark(#786242, #403424) }
 .flag { fill: #d97757 }
-.pole { fill: light-dark(#6b5b45, #4c4130) }
+.pole { fill: light-dark(#6b5c45, #4d402e) }
 </style>
 <rect class="sky" width="1600" height="900"/>
-<rect class="sea" y="640" width="1600" height="260"/>
-<path class="swell" d="M0 700Q200 690 400 700T800 700T1200 700T1600 700M0 760Q200 750 400 760T800 760T1200 760T1600 760"/>
-<path class="sand" d="M0 900V862C160 856 320 866 520 860S900 852 1100 858 1440 866 1600 858V900Z"/>
-<path class="wet" d="M0 872C200 868 420 876 640 870S1100 866 1300 872 1520 870 1600 868V862C1440 866 1300 852 1100 858S700 852 520 860 160 856 0 862Z"/>
-<path class="foam" d="M0 864C200 860 420 868 640 862S1100 858 1300 864 1520 862 1600 860V857C1440 862 1300 850 1100 856S700 850 520 858 160 853 0 859Z"/>
-<path class="sand" d="M1360 858L1364 818H1416L1420 858ZM1370 818V808H1380V818ZM1386 818V808H1394V818ZM1400 818V808H1410V818ZM1374 818L1377 790H1403L1406 818Z"/>
-<path class="door" d="M1384 858V846A6 6 0 0 1 1396 846V858Z"/>
-<rect class="pole" x="1389" y="760" width="2" height="30"/>
-<path class="flag" d="M1391 762L1410 767L1391 772Z"/>
+<path class="sea" d="M760 742Q900 736 1040 742T1320 742T1600 742V900H760Z"/>
+<path class="sand" d="M0 900V632C300 640 560 680 800 742L1600 980V900Z"/>
+<path class="foam" d="M770 744Q820 730 860 744M1180 742Q1230 722 1262 744"/>
+<path class="sand" d="M180 660H420V626H180Z M196 626V560H244V626Z M356 626V560H404V626Z M262 626V520H338V626Z M262 520V508H276V520Z M293 520V508H307V520Z M324 520V508H338V520Z"/>
+<path class="door" d="M288 660V638A12 12 0 0 1 312 638V660Z"/>
+<rect class="pole" x="299" y="470" width="3" height="40"/>
+<path class="flag" d="M299 472L278 478L299 484Z"/>
 </svg>`
 
 type Season = 'winter' | 'summer'
 const SEASONS = {
   winter: { svg: WINTER, alt: 'Snow falling and piling up on a winter evening' },
-  summer: { svg: SUMMER, alt: 'Waves washing up a sandy beach on a summer day' },
+  summer: { svg: SUMMER, alt: 'Waves breaking on a sandy beach with a sandcastle on a summer day' },
 }
 
 // April to September is summer, the rest winter (northern hemisphere).

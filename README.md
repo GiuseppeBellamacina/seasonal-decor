@@ -11,15 +11,16 @@ Seasonal scenes behind your Claude Code conversation in the Claude desktop app.
   coal eyes that follow the pointer, a carrot nose and stick arms; three tall, it gets a scarf.
 - Too tall, too top-heavy or too big, and it topples into a heap. Throw a ball too hard and it bursts.
 
-**Summer** — a sea behind the conversation, a beach along the bottom and a dune on the prompt box.
+**Summer** — a beach on the left slopes down to the sea on the right.
 
-- Waves wash up the beach, wet the sand and slowly smooth it back; now and then a big one comes in.
-- Move the pointer over the sea to ripple it, press on it to splash; fling the pointer to raise the wind.
-- Move the pointer through the sand to dig it. Press on the sand to fill a bucket, drag it through the
-  sand to fill it more, let go to turn it out as a tower.
-- Turn a tower out on top of a big one to stack it: the top becomes a castle with battlements and a flag
-  that flies with the wind, windows below and a door at the foot.
-- Too tall, too top-heavy or thrown too hard, and it crumbles. Big waves wear away towers on the shore.
+- Waves roll in from the right, rise near the shore, break in foam and spray and run up the sand;
+  now and then a big one runs much further.
+- Near the sand a beach spade follows the pointer: press to take a spadeful, let go over the beach to
+  pour it. Pour it on bare sand and a castle starts; pour more on it and it grows a level, bigger
+  each time: battlements and a flag, walls and side towers, a door and windows, cone roofs, outer
+  towers, a keep, and at the ninth level shells pressed into the walls.
+- A wave that reaches a castle slumps it into a heap of sand that sinks back into the beach, so
+  build up the beach, away from the water. Press on the sea to splash it.
 
 ## Season
 
@@ -40,11 +41,12 @@ shader cannot play, a still snowy scene shows instead. The terminal and editors 
 ## On a web page
 
 Both seasons also decorate any element of a site. In winter, snow falls over a wrapper and piles on
-the element you name (`box`); visitors dig it, roll snowballs and stack snowmen. In summer, a sea
-washes up a beach along the wrapper's foot and sand lies on the `box`; visitors fill buckets, turn out
-towers and stack sandcastles. `season` is `auto` (the default: summer April to September, as in the
-mod), `winter` or `summer`. It follows the page's light or dark background, or takes
-`theme="light"` / `theme="dark"`. Under Reduce Motion the sea and the surf hold still.
+the element you name (`box`); visitors dig it, roll snowballs and stack snowmen. In summer, a beach
+and a sea fill the wrapper's foot; visitors build sandcastles with the spade (the cursor turns into
+one near the sand) and the waves wash them away. `season` is `auto` (the default: summer April to
+September, as in the mod), `winter` or `summer`. It follows the page's light or dark background, or
+takes `theme="light"` / `theme="dark"`. Under Reduce Motion the sea holds still. Leave room at the
+wrapper's foot for the beach (about a third of its height).
 
 **Any site, one script tag** (no build step):
 
