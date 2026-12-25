@@ -37,8 +37,47 @@ settings under `pluginConfigs`.
 The scene plays in the desktop app (the Code tab). On mobile, with Reduce Motion, or where the GPU
 shader cannot play, a still snowy scene shows instead. The terminal and editors draw no backdrop.
 
+## On a web page
+
+The winter snow also decorates any element of a site: it falls over a wrapper and piles on the
+element you name (`box`), and visitors can dig it, roll snowballs and stack snowmen. It follows the
+page's light or dark background, or takes `theme="light"` / `theme="dark"`.
+
+**Any site, one script tag** (no build step):
+
+```html
+<script type="module" src="https://cdn.jsdelivr.net/gh/GiuseppeBellamacina/cosmic-seasons@main/web/element.js"></script>
+
+<cosmic-snow box=".card">
+  <article class="card">...</article>
+</cosmic-snow>
+```
+
+**React / Next.js**: `npm i github:GiuseppeBellamacina/cosmic-seasons`
+
+```jsx
+'use client' // Next.js app router
+import { Snow } from 'cosmic-seasons/react'
+
+<Snow box=".card"><article className="card">...</article></Snow>
+```
+
+**Svelte / SvelteKit**: same install
+
+```svelte
+<script>import { snow } from 'cosmic-seasons/svelte'</script>
+<section use:snow={{ box: '.card' }}><article class="card">...</article></section>
+```
+
+**Plain JavaScript**: `import { attach } from 'cosmic-seasons'`, then
+`const stop = attach(wrapper, { box: wrapper.querySelector('.card') })`; call `stop()` to remove it.
+
+Without `box`, the element marked `data-snow-box` is used, else the wrapper's first child.
+`web/example.html` is a working example. Only winter is available on the web for now.
+
 ## Develop
 
 - `hooks/winter.ts` and `hooks/summer.ts` are the GPU shaders; `hooks/register.tsx` picks the season and sets the backdrop.
 - `claude plugin validate .` checks the shader and prints its cost; `claude plugin test .` runs `tests/*.test.tsx`.
-- `src/engine/` is the readable port of the claude.ai snow engine, the basis for the web library.
+- `src/engine/` is the readable port of the claude.ai snow engine; `web/` wraps it as a web component, a React component and a Svelte action.
+- `node tests/visual/compare.mjs` (with `python -m http.server 8777` running and the original chunks in the git-ignored `neve/`) proves the port identical to the original.

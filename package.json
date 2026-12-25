@@ -1,0 +1,18 @@
+{
+  "name": "cosmic-seasons",
+  "version": "0.1.0",
+  "description": "Seasonal decorations for web pages: snow that falls over an element and piles on it, that you can dig, roll into snowballs and stack into snowmen.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/engine/index.js",
+    "./element": "./web/element.js",
+    "./react": "./web/react.js",
+    "./svelte": "./web/svelte.js"
+  },
+  "files": ["src/engine", "web"],
+  "sideEffects": ["./web/element.js"],
+  "peerDependencies": { "react": ">=17" },
+  "peerDependenciesMeta": { "react": { "optional": true } },
+  "keywords": ["snow", "winter", "seasonal", "decoration", "canvas", "react", "svelte", "web-component"]
+}
