@@ -3,11 +3,19 @@
 <body style="margin:0;background:#1a1a19;color:#eee;font:20px serif">
 <script src="/tests/visual/harness.js"></script>
 <main style="height:100vh;overflow:hidden">
-<h1 data-new-page-greeting-text style="position:absolute;left:30%;top:32%">Buonasera, come vanno le cose?</h1>
+<h1 data-new-page-greeting-text style="position:absolute;left:30%;top:32%"><span data-new-page-greeting-spark style="display:inline-block">&#10059;</span> Buonasera, come vanno le cose?</h1>
+<p style="position:absolute;left:8%;top:6%;margin:0">Un paragrafo di prova sopra</p>
+<div data-chat-input-container style="position:absolute;left:15%;bottom:52%;width:70%"><div data-notices style="font-size:14px"></div></div>
 <div data-cds-part="composer-card" style="position:absolute;left:15%;top:48%;width:70%;height:120px;border-radius:20px;background:#30302e"></div>
+<a href="#" style="position:absolute;left:40%;top:72%">un link</a>
+<div class="recent-below-cue" style="position:absolute;left:46%;top:86%"><button>altro</button></div>
 </main>
+<pre id="out" style="display:none"></pre>
 <script type="module">
   import { attach } from '/src/engine/index.js';
-  attach(document.querySelector('main'));
-  window.__drive(Number(new URLSearchParams(location.search).get('f')) || 600, 16);
+  import { Hand } from '/src/engine/balls.js';
+  import { Snowpile } from '/src/engine/drift.js';
+  window.__track({ hand: Hand, pile: Snowpile });
+  window.__stop = attach(document.querySelector('main'));
+  window.__run();
 </script>

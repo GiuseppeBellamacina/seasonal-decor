@@ -968,7 +968,8 @@ class Balls {
 
   shove(a, b, overlap) {
     const gapZ = a.z - radius(a) - (b.z - radius(b))
-    if (Math.abs(gapZ) < Math.min(radius(a), radius(b)) * 0.9 || (!a.grounded && !b.grounded)) return false
+    // shove only side by side (bottoms level) and with at least one on the ground
+    if (!(Math.abs(gapZ) < Math.min(radius(a), radius(b)) * 0.9) || (!a.grounded && !b.grounded)) return false
     const way = a.x < b.x ? -1 : 1
     const aBig = a.mass > b.mass * 3
     const active = a === this.held || a === this.pushed

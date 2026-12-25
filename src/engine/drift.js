@@ -500,22 +500,29 @@ export class Snowpile {
     this.ground.grow(1 - Math.exp(-elapsed / 1080))
   }
 
-  /** Register the hand's dig stroke into both drifts. */
-  dig(left, right, at, box, pageHeight, boxTop) {
+  /**
+   * Register a dig stroke from `fromX` to `point` (canvas coords) into both
+   * drifts. `pushedX` is the box-relative x of a ball being pushed, if any.
+   */
+  dig(fromX, point, at, boxTop, pageHeight, pushedX) {
     const prev = this.hand
     const span = Math.max(4, at - prev.at)
-    const ease = (was, now) => (span > 200 ? 0 : was + (clamp((now / span) * 1e3, -1500, 1500) - was) * (1 - Math.exp(-span / 30)))
-    this.hand = { ...box, at, vx: ease(prev.vx, box.x - prev.x), vy: ease(prev.vy, box.y - prev.y) }
-    const lo = Math.min(left, box.x)
-    const hi = Math.max(left, box.x)
-    this.onBox.dig(Math.min(lo - boxTop.x, boxTop ?? Infinity), Math.max(hi - boxTop.x, boxTop ?? -Infinity), boxTop.y - box.y + (boxTop === undefined ? 0 : 14))
-    this.ground.dig(lo, hi, pageHeight - box.y)
+    const ease = (was, delta) => (span > 200 ? 0 : was + (clamp((delta / span) * 1e3, -1500, 1500) - was) * (1 - Math.exp(-span / 30)))
+    this.hand = { ...point, at, vx: ease(prev.vx, point.x - prev.x), vy: ease(prev.vy, point.y - prev.y) }
+    const lo = Math.min(fromX, point.x)
+    const hi = Math.max(fromX, point.x)
+    this.onBox.dig(
+      Math.min(lo - boxTop.x, pushedX ?? Infinity),
+      Math.max(hi - boxTop.x, pushedX ?? -Infinity),
+      boxTop.y - point.y + (pushedX === undefined ? 0 : 14),
+    )
+    this.ground.dig(lo, hi, pageHeight - point.y)
   }
 
   step(dt, now, box, pageHeight, overBox) {
     const h = Math.min(dt, 1 / 30)
-    this.onBox.caveIn(h, (col, amount, depth) => this.throw(amount, { x: box.x + col, y: box.y - 7 - depth }, depth))
-    this.ground.caveIn(h, (col, amount, depth) => this.throw(amount, { x: col, y: pageHeight - depth }, depth))
+    this.onBox.caveIn(h, (col, amount, depth, spread) => this.throw(amount, { x: box.x + col, y: box.y - 7 - depth }, spread))
+    this.ground.caveIn(h, (col, amount, depth, spread) => this.throw(amount, { x: col, y: pageHeight - depth }, spread))
     this.grains = this.grains.filter(g => {
       g.vx += (34 * Math.sin(g.y / 37 + now * 1.7) - g.vx) * g.drag * h
       g.vy += ((26 * Math.sin(g.x / 43 - now) - g.vy) * g.drag + 430) * h
