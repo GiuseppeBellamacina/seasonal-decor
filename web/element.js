@@ -1,4 +1,5 @@
-// <cosmic-snow>: snow over whatever it wraps, piling on one element inside.
+// <cosmic-snow>: a season over whatever it wraps: snow piling on one element
+// inside, or a sea and a beach with sand piling on it.
 //
 //   <script type="module" src=".../web/element.js"></script>
 //   <cosmic-snow box=".card">
@@ -7,11 +8,11 @@
 //
 // `box` is a selector inside it (default: the first element marked
 // data-snow-box, else its first child). `theme` is light or dark (default:
-// follows the background).
-import { attach } from '../src/engine/index.js';
+// follows the background). `season` is auto (by the date), winter or summer.
+import { attach } from '../src/index.js';
 
 export class CosmicSnow extends HTMLElement {
-  static observedAttributes = ['box', 'theme'];
+  static observedAttributes = ['box', 'theme', 'season'];
 
   connectedCallback() {
     if (!this.style.display) this.style.display = 'block';
@@ -32,7 +33,11 @@ export class CosmicSnow extends HTMLElement {
   start() {
     const box =
       this.querySelector(this.getAttribute('box') ?? '[data-snow-box]') ?? this.firstElementChild;
-    this.stop = attach(this, { box, theme: this.getAttribute('theme') ?? undefined });
+    this.stop = attach(this, {
+      box,
+      theme: this.getAttribute('theme') ?? undefined,
+      season: this.getAttribute('season') ?? undefined,
+    });
   }
 }
 

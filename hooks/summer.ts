@@ -46,7 +46,7 @@ function surf(x: number) {
   const big = 0.35 + 0.65 * step(0.62, hash(wave * 3.7))
   const amp = (5 + 13 * big) * (1 + min(1.2, abs(wind.x) / 500))
   const run = smoothstep(0, 0.16, ph) * (1 - smoothstep(0.16, 0.55, ph))
-  const wet = (1 - smoothstep(0.16, 0.95, ph)) * amp * 0.9
+  const wet = smoothstep(0, 0.16, ph) * (1 - smoothstep(0.16, 0.95, ph)) * amp * 0.9 // 0 at both ends: no step between waves
   return vec2(amp * run * (0.85 + 0.15 * sin(x * 0.02 + wave)), wet)
 }
 
@@ -330,7 +330,7 @@ function rest(i: number, next: number) {
 
   // the bucket fills as it is dragged through the sand
   const g = groundAt(n.x, n.y - r * TALL)
-  if (held > 0.5 && n.y - r * TALL < g.x + g.y + 3 && g.y > 2) r = min(MAX_R + 1, r + length(vec2(n.z, n.w)) * dt * 0.02)
+  if (held > 0.5 && n.y - r * TALL < g.x + g.y + 3 && g.y > 2) r = min(MAX_R + 1, r + length(vec2(n.z, n.w)) * dt * 0.06)
 
   if (held < 0.5 && on < 0.5) {
     if (s.w < -BURST_SPEED && n.w === 0) return vec4(-r, 0, 0, 0)
@@ -446,7 +446,7 @@ function skyOrSea(x: number, y: number, light: number) {
   // a few glints that come and go slowly
   const cell = vec2(floor(x / 9), floor(y / 5))
   const g = hash(cell.x * 7.3 + cell.y * 31.7)
-  const glint = step(0.985, g) * smoothstep(0.6, 1, sin(time * (0.7 + g) + g * 40)) * (1 - t * 0.5) * 0.25
+  const glint = step(0.996, g) * smoothstep(0.6, 1, sin(time * (0.7 + g) + g * 40)) * (1 - t * 0.5) * 0.25
   col = vec3(col + swell + slope * 0.09 + glint)
   // haze at the horizon
   return vec3(mix(col, page, smoothstep(h - 26, h + 1, y) * 0.85))

@@ -39,16 +39,19 @@ shader cannot play, a still snowy scene shows instead. The terminal and editors 
 
 ## On a web page
 
-The winter snow also decorates any element of a site: it falls over a wrapper and piles on the
-element you name (`box`), and visitors can dig it, roll snowballs and stack snowmen. It follows the
-page's light or dark background, or takes `theme="light"` / `theme="dark"`.
+Both seasons also decorate any element of a site. In winter, snow falls over a wrapper and piles on
+the element you name (`box`); visitors dig it, roll snowballs and stack snowmen. In summer, a sea
+washes up a beach along the wrapper's foot and sand lies on the `box`; visitors fill buckets, turn out
+towers and stack sandcastles. `season` is `auto` (the default: summer April to September, as in the
+mod), `winter` or `summer`. It follows the page's light or dark background, or takes
+`theme="light"` / `theme="dark"`. Under Reduce Motion the sea and the surf hold still.
 
 **Any site, one script tag** (no build step):
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/GiuseppeBellamacina/cosmic-seasons@main/web/element.js"></script>
 
-<cosmic-snow box=".card">
+<cosmic-snow box=".card" season="summer">
   <article class="card">...</article>
 </cosmic-snow>
 ```
@@ -59,25 +62,25 @@ page's light or dark background, or takes `theme="light"` / `theme="dark"`.
 'use client' // Next.js app router
 import { Snow } from 'cosmic-seasons/react'
 
-<Snow box=".card"><article className="card">...</article></Snow>
+<Snow box=".card" season="summer"><article className="card">...</article></Snow>
 ```
 
 **Svelte / SvelteKit**: same install
 
 ```svelte
 <script>import { snow } from 'cosmic-seasons/svelte'</script>
-<section use:snow={{ box: '.card' }}><article class="card">...</article></section>
+<section use:snow={{ box: '.card', season: 'summer' }}><article class="card">...</article></section>
 ```
 
 **Plain JavaScript**: `import { attach } from 'cosmic-seasons'`, then
-`const stop = attach(wrapper, { box: wrapper.querySelector('.card') })`; call `stop()` to remove it.
+`const stop = attach(wrapper, { box: '.card', season: 'auto' })`; call `stop()` to remove it.
 
 Without `box`, the element marked `data-snow-box` is used, else the wrapper's first child.
-`web/example.html` is a working example. Only winter is available on the web for now.
+`web/example.html` shows a winter card and a summer card.
 
 ## Develop
 
 - `hooks/winter.ts` and `hooks/summer.ts` are the GPU shaders; `hooks/register.tsx` picks the season and sets the backdrop.
 - `claude plugin validate .` checks the shader and prints its cost; `claude plugin test .` runs `tests/*.test.tsx`.
-- `src/engine/` is the readable port of the claude.ai snow engine; `web/` wraps it as a web component, a React component and a Svelte action.
+- `src/engine/` is the readable port of the claude.ai snow engine, `src/summer/` the summer scene on a 2D canvas, `src/index.js` the entry that picks the season; `web/` wraps it as a web component, a React component and a Svelte action.
 - `node tests/visual/compare.mjs` (with `python -m http.server 8777` running and the original chunks in the git-ignored `neve/`) proves the port identical to the original.
