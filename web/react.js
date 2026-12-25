@@ -1,6 +1,6 @@
 // <Snow>: snow over its children, piling on one of them.
 //
-//   import { Snow } from 'cosmic-seasons/react'
+//   import { Snow } from 'seasonal-decor/react'
 //   <Snow box=".card"><div className="card">...</div></Snow>
 //
 // Props: `box` (a selector inside, default [data-snow-box] or the first child),

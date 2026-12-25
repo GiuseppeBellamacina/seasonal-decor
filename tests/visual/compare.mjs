@@ -1,6 +1,6 @@
 // End-to-end equivalence check: original neve/ chunks vs the clean port.
 //
-//   python -m http.server 8777        (from cosmic-seasons/, in another shell)
+//   python -m http.server 8777        (from seasonal-decor/, in another shell)
 //   node tests/visual/compare.mjs          (GPU=1 to also exercise the WebGL compositor)
 //
 // Loads orig.html and clean.html in headless Edge/Chrome; each plays the same

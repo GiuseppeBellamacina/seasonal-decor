@@ -1,6 +1,6 @@
 // use:snow: snow over an element, piling on one element inside it.
 //
-//   <script>import { snow } from 'cosmic-seasons/svelte'</script>
+//   <script>import { snow } from 'seasonal-decor/svelte'</script>
 //   <section use:snow={{ box: '.card' }}><div class="card">...</div></section>
 //
 // Options: `box` (a selector inside, default [data-snow-box] or the first

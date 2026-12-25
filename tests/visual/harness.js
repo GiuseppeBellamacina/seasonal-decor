@@ -11,7 +11,7 @@
 // list; the first differing checkpoint locates a porting bug.
 //
 // Run: node tests/visual/compare.mjs  (needs `python -m http.server 8777`
-// started from cosmic-seasons/).
+// started from seasonal-decor/).
 
 (() => {
   let clock = 1000
