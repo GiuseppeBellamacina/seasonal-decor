@@ -1,5 +1,7 @@
 # seasonal-decor
 
+![Snowmen standing on the snow piled on top of a card](docs/preview.png)
+
 Seasonal decorations for websites. For now, snow for the holidays: it falls over any element of a page, as a web component, a React component or a Svelte action, piles up on it, and visitors can play with it:
 
 - Move the pointer through the snow to dig it; crumbs fly up.
