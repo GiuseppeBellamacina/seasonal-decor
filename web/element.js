@@ -1,16 +1,16 @@
-// <cosmic-snow>: snow over whatever it wraps, piling on one element inside.
+// <seasonal-snow>: snow over whatever it wraps, piling on one element inside.
 //
 //   <script type="module" src=".../web/element.js"></script>
-//   <cosmic-snow box=".card">
+//   <seasonal-snow box=".card">
 //     <div class="card">...</div>
-//   </cosmic-snow>
+//   </seasonal-snow>
 //
 // `box` is a selector inside it (default: the first element marked
 // data-snow-box, else its first child). `theme` is light or dark (default:
 // follows the background).
 import { attach } from '../src/engine/index.js';
 
-export class CosmicSnow extends HTMLElement {
+export class SeasonalSnow extends HTMLElement {
   static observedAttributes = ['box', 'theme'];
 
   connectedCallback() {
@@ -36,6 +36,6 @@ export class CosmicSnow extends HTMLElement {
   }
 }
 
-if (globalThis.customElements && !customElements.get('cosmic-snow')) {
-  customElements.define('cosmic-snow', CosmicSnow);
+if (globalThis.customElements && !customElements.get('seasonal-snow')) {
+  customElements.define('seasonal-snow', SeasonalSnow);
 }

@@ -17,9 +17,9 @@ The snow falls over a wrapper element and piles on one element inside it (`box`)
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/GiuseppeBellamacina/seasonal-decor@main/web/element.js"></script>
 
-<cosmic-snow box=".card">
+<seasonal-snow box=".card">
   <article class="card">...</article>
-</cosmic-snow>
+</seasonal-snow>
 ```
 
 **React / Next.js:** `npm i github:GiuseppeBellamacina/seasonal-decor`
