@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8"><title>orig</title>
+<body style="margin:0;background:#1a1a19;color:#eee;font:20px serif">
+<script src="/tests/visual/harness.js"></script>
+<main style="height:100vh;overflow:hidden">
+<h1 data-new-page-greeting-text style="position:absolute;left:30%;top:32%">Buonasera, come vanno le cose?</h1>
+<div data-cds-part="composer-card" style="position:absolute;left:15%;top:48%;width:70%;height:120px;border-radius:20px;background:#30302e"></div>
+</main>
+<script src="/neve/loader.js"></script>
+<script src="/neve/drift.js"></script>
+<script src="/neve/balls.js"></script>
+<script src="/neve/snow.js"></script>
+<script>
+  const main = document.querySelector('main');
+  main.style.position = 'relative';
+  main.style.isolation = 'isolate';
+  const mk = (css) => {
+    const c = document.createElement('canvas');
+    c.setAttribute('aria-hidden', 'true');
+    c.dataset.efDecoration = '';
+    c.dataset.neve = '';
+    c.style.cssText = 'position:absolute;left:0;top:0;' + css;
+    return c;
+  };
+  const back = mk('width:100%;height:100%;z-index:-1;pointer-events:none;cursor:grab');
+  const front = mk('z-index:10;pointer-events:none');
+  front.hidden = true;
+  main.append(back, front);
+  const theme = () => {
+    const rgb = getComputedStyle(document.body).backgroundColor.match(/\d+/g);
+    return rgb && Number(rgb[0]) + Number(rgb[1]) + Number(rgb[2]) > 384 ? 'light' : 'dark';
+  };
+  neveEngine(back, front, main, theme);
+  window.__drive(Number(new URLSearchParams(location.search).get('f')) || 600, 16);
+</script>

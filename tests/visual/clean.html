@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8"><title>clean</title>
+<body style="margin:0;background:#1a1a19;color:#eee;font:20px serif">
+<script src="/tests/visual/harness.js"></script>
+<main style="height:100vh;overflow:hidden">
+<h1 data-new-page-greeting-text style="position:absolute;left:30%;top:32%">Buonasera, come vanno le cose?</h1>
+<div data-cds-part="composer-card" style="position:absolute;left:15%;top:48%;width:70%;height:120px;border-radius:20px;background:#30302e"></div>
+</main>
+<script type="module">
+  import { attach } from '/src/engine/index.js';
+  attach(document.querySelector('main'));
+  window.__drive(Number(new URLSearchParams(location.search).get('f')) || 600, 16);
+</script>
