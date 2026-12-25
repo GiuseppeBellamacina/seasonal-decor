@@ -20,6 +20,9 @@ const page = vm.createContext({
   cancelAnimationFrame: noop,
   performance: { now: () => now },
   devicePixelRatio: 1,
+  getComputedStyle: () => ({ backgroundColor: 'rgb(26, 26, 25)' }),
+  innerWidth: 800,
+  innerHeight: 600,
   AbortController,
 })
 vm.runInContext(readFileSync(new URL('./winter.js', import.meta.url), 'utf8'), page)

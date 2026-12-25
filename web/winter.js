@@ -5,7 +5,7 @@
   const MAX_BALLS = 24
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
 
-  function winter({ surfaces = '[data-snow]', zIndex = 10, flakes: count = 220 } = {}) {
+  function winter({ surfaces = '[data-snow]', zIndex = 10, flakes: count = Math.round(innerWidth * innerHeight / 230) } = {}) {
     const still = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches
     const canvas = document.createElement('canvas')
     canvas.setAttribute('aria-hidden', 'true')
@@ -14,7 +14,7 @@
     const g = canvas.getContext('2d')
 
     let W = 0, H = 0, frame = 0, last = performance.now(), ploughed = 0, held = null
-    const floor = { h: new Float32Array(0), max: 46, x: 0, y: 0, w: 0 }
+    const floor = { h: new Float32Array(0), max: 0, x: 0, y: 0, w: 0 }
     const ledges = new Map() // element -> bank
     let banks = [floor], balls = [], bits = []
     const flakes = Array.from({ length: count }, () => ({ x: Math.random(), y: Math.random(), near: Math.random(), dx: 0, dy: 0 }))
@@ -24,13 +24,19 @@
     function fit(bank, x, y, w) {
       const n = Math.ceil(w / STEP) + 1
       Object.assign(bank, { x, y, w })
-      if (bank.h.length !== n) bank.h = Float32Array.from({ length: n }, (_, i) => bank.h[i] ?? full(bank, i * STEP) * 0.5)
+      if (bank.h.length !== n) bank.h = Float32Array.from({ length: n }, (_, i) => bank.h[i] ?? full(bank, i * STEP) * 0.7)
     }
-    // how deep the snow gets at `x` from the left end: lumpy, and thin at a ledge's ends
+    // how deep the snow gets at `x` from the left end: tall drifts in the corners of the floor, a broad dome on a ledge
     function full(bank, x) {
-      const edge = bank === floor ? 1 : clamp(Math.min(x, bank.w - x) / 30, 0, 1)
-      return bank.max * edge * (0.75 + 0.2 * Math.sin(x * 0.017) + 0.12 * Math.sin(x * 0.047 + 2))
+      const swell = 1 + 0.12 * Math.sin(x * 0.009 + 1) + 0.06 * Math.sin(x * 0.023 + 4)
+      if (bank === floor) {
+        const side = Math.abs(x / (bank.w || 1) - 0.5) * 2
+        return bank.max * (0.22 + 0.78 * side ** 2.2) * swell
+      }
+      return Math.min(bank.max * swell, taper(bank, x))
     }
+    // rounded ends of the snow on a ledge
+    const taper = (bank, x) => bank.max * 1.15 * Math.sqrt(1 - (1 - clamp(Math.min(x, bank.w - x) / 64, 0, 1)) ** 2)
     function measure() {
       const dpr = Math.min(2, devicePixelRatio)
       W = canvas.clientWidth
@@ -40,13 +46,17 @@
         canvas.height = Math.round(H * dpr)
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
+      floor.max = H * 0.28
       fit(floor, 0, H, W)
       const found = new Set(document.querySelectorAll(surfaces))
       for (const el of ledges.keys()) if (!found.has(el)) ledges.delete(el)
       for (const el of found) {
         const box = el.getBoundingClientRect()
-        const bank = ledges.get(el) ?? { h: new Float32Array(0), max: 16 }
-        fit(bank, box.left, box.top, box.width)
+        const bank = ledges.get(el) ?? { h: new Float32Array(0) }
+        bank.max = Math.min(120, box.width * 0.14)
+        // sits a little into the element, inside its rounded corners
+        const corner = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0
+        fit(bank, box.left + corner * 0.15, box.top + corner * 0.4, box.width - corner * 0.3)
         ledges.set(el, bank)
       }
       banks = [floor, ...ledges.values()]
@@ -70,12 +80,13 @@
     function settle(dt) {
       for (const bank of banks) {
         const { h } = bank
-        const grow = 1 - Math.exp(-dt / 50)
+        const grow = 1 - Math.exp(-dt / 90)
         const slump = Math.min(1, dt * 0.6)
         for (let i = 0; i < h.length; i++) {
           h[i] += Math.max(0, full(bank, i * STEP) - h[i]) * grow
           h[i] += (((h[i - 1] ?? h[i]) + (h[i + 1] ?? h[i])) / 2 - h[i]) * slump
         }
+        if (bank !== floor) for (let i = 0; i < h.length; i++) h[i] = Math.min(h[i], taper(bank, i * STEP))
       }
     }
 
@@ -180,7 +191,7 @@
       if (!held && Math.abs(mdx) + Math.abs(mdy) > 0.5) {
         for (const b of banks) {
           if (mouse.y > b.y - depth(b, mouse.x) - 8 && mouse.y < b.y + 8) {
-            reshape(b, mouse.x, 22, (h, d) => Math.min(h, Math.max(0, b.y - mouse.y) + d * d / 34))
+            reshape(b, mouse.x, 48, (h, d) => Math.min(h, Math.max(0, b.y - mouse.y) + (d * d) / 40))
           }
         }
       }
@@ -232,24 +243,71 @@
       g.arc(x, y, r, 0, Math.PI * 2)
       g.fill()
     }
+    // a tile of fine grain, laid over the snow
+    const tile = document.createElement('canvas')
+    tile.width = tile.height = 128
+    const t = tile.getContext('2d')
+    for (let i = 0; i < 5000; i++) {
+      t.fillStyle = i % 2 ? 'rgb(110 112 118 / .07)' : 'rgb(255 255 255 / .45)'
+      t.fillRect(Math.random() * 128, Math.random() * 128, 1, 1)
+    }
+    const grain = g.createPattern(tile, 'repeat')
+    const noise = n => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1
+    // neutral snow on dark pages, bluish on light ones
+    const paper = getComputedStyle(document.body).backgroundColor.match(/\d+/g)
+    const light = paper && +paper[3] !== 0 && +paper[0] + +paper[1] + +paper[2] > 384
+    const tone = light
+      ? { body: '#f9fbfc', shade: '221 230 242', edge: 'rgb(150 172 205 / .5)', flake: '#a9c2e4' }
+      : { body: '#e9e9e8', shade: '218 219 220', edge: 'rgb(150 152 156 / .25)', flake: '#f4f5f6' }
+
     function drawBank(b) {
+      g.save()
       g.beginPath()
       g.moveTo(b.x, b.y)
       for (let i = 0; i < b.h.length; i++) g.lineTo(Math.min(b.x + i * STEP, b.x + b.w), b.y - b.h[i])
       g.lineTo(b.x + b.w, b.y)
-      const shade = g.createLinearGradient(0, b.y - b.max, 0, b.y)
-      shade.addColorStop(0, '#fff')
-      shade.addColorStop(1, '#cbd9ee')
-      g.fillStyle = shade
+      g.fillStyle = tone.body
       g.fill()
-      g.strokeStyle = 'rgb(130 160 205 / .35)'
+      g.strokeStyle = tone.edge
       g.stroke()
+      g.clip()
+      // long slanted folds give the bank its volume
+      for (let x = -60, i = 0; x < b.w; x += 190, i++) {
+        g.save()
+        g.translate(b.x + x + noise(i) * 110, b.y - b.max * (0.1 + noise(i + 7) * 0.45))
+        g.rotate(-0.5)
+        g.scale(3.2, 1)
+        const size = 24 + noise(i + 3) * 30
+        const shade = g.createRadialGradient(0, 0, 0, 0, 0, size)
+        shade.addColorStop(0, `rgb(${tone.shade} / .85)`)
+        shade.addColorStop(0.75, `rgb(${tone.shade} / .65)`)
+        shade.addColorStop(1, `rgb(${tone.shade} / 0)`)
+        g.fillStyle = shade
+        g.fillRect(-size, -size, size * 2, size * 2)
+        g.restore()
+      }
+      if (grain) {
+        g.fillStyle = grain
+        g.fillRect(b.x, b.y - b.max * 2, b.w, b.max * 2)
+      }
+      g.restore()
+    }
+    // thousands of tiny uneven grains, fading in below the top of the window
+    function drawFlakes() {
+      g.fillStyle = tone.flake
+      for (const f of flakes) {
+        const y = f.y * H + f.dy
+        g.globalAlpha = (0.35 + f.near * 0.4) * clamp((y - 40) / (H * 0.16), 0, 1)
+        const size = 1 + f.near ** 3 * 1.8
+        g.fillRect(f.x * W + f.dx, y, size, size * (0.8 + ((f.near * 7) % 1) * 0.9))
+      }
+      g.globalAlpha = 1
     }
     function drawBall(ball) {
       const { x, y, r } = ball
       const shade = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.1)
-      shade.addColorStop(0, '#fff')
-      shade.addColorStop(1, '#c3d3ec')
+      shade.addColorStop(0, tone.body)
+      shade.addColorStop(1, light ? '#cfdcf0' : '#cfd0d2')
       disc(x, y, r, shade)
       g.strokeStyle = 'rgb(130 160 205 / .45)'
       g.stroke()
@@ -284,8 +342,8 @@
     }
     function draw() {
       g.clearRect(0, 0, W, H)
+      drawFlakes()
       banks.forEach(drawBank)
-      for (const f of flakes) disc(f.x * W + f.dx, f.y * H + f.dy, 1 + f.near * 2, `rgb(236 243 255 / ${0.45 + f.near * 0.5})`)
       const level = b => (b.on ? 1 + level(b.on) : 0)
       for (const ball of [...balls].sort((a, b) => level(a) - level(b))) drawBall(ball)
       for (const b of bits) disc(b.x, b.y, 1.8, `rgb(255 255 255 / ${Math.min(1, b.life * 2)})`)
