@@ -48,7 +48,8 @@ export const register: Register = (on, options) => {
 
   on('session.start', async ($, e, next) => {
     if (flag('enabled') && inSeason(await $.clock.now(), options.from, options.to)) {
-      await $.theme.set({ backdrop: { scene: 'winter' } })
+      // panels barely frosted: the default glass blurs away the snow piled behind the prompt box's top edge
+      await $.theme.set({ backdrop: { scene: 'winter', glass: { blur: 0, opacity: 0.2 } } })
     }
     return next(e)
   })
