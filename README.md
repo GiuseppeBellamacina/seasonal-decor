@@ -11,6 +11,22 @@ Seasonal scenes behind your Claude Code conversation in the Claude desktop app.
   coal eyes that follow the pointer, a carrot nose and stick arms; three tall, it gets a scarf.
 - Too tall, too top-heavy or too big, and it topples into a heap. Throw a ball too hard and it bursts.
 
+**Summer** — a sea behind the conversation, a beach along the bottom and a dune on the prompt box.
+
+- Waves wash up the beach, wet the sand and slowly smooth it back; now and then a big one comes in.
+- Move the pointer over the sea to ripple it, press on it to splash; fling the pointer to raise the wind.
+- Move the pointer through the sand to dig it. Press on the sand to fill a bucket, drag it through the
+  sand to fill it more, let go to turn it out as a tower.
+- Turn a tower out on top of a big one to stack it: the top becomes a castle with battlements and a flag
+  that flies with the wind, windows below and a door at the foot.
+- Too tall, too top-heavy or thrown too hard, and it crumbles. Big waves wear away towers on the shore.
+
+## Season
+
+The `season` option picks the scene: `auto` (the default) shows summer from April to September and
+winter otherwise; `winter` or `summer` keeps one. Set it in `/plugin` → cosmic-seasons → configure, or in
+settings under `pluginConfigs`.
+
 ## Install
 
 ```
@@ -23,6 +39,6 @@ shader cannot play, a still snowy scene shows instead. The terminal and editors 
 
 ## Develop
 
-- `hooks/winter.ts` is the GPU shader; `hooks/register.tsx` sets the backdrop.
+- `hooks/winter.ts` and `hooks/summer.ts` are the GPU shaders; `hooks/register.tsx` picks the season and sets the backdrop.
 - `claude plugin validate .` checks the shader and prints its cost; `claude plugin test .` runs `tests/*.test.tsx`.
 - `src/engine/` is the readable port of the claude.ai snow engine, the basis for the web library.
