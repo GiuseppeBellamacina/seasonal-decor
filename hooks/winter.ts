@@ -28,8 +28,16 @@ const CLOSE = { x: 0.965, y: 0.08 } // of the width and height, from the top lef
 
 const hash = (n: number) => fract(sin(n * 127.1 + 311.7) * 43758.5453)
 
-// The prompt box: left, bottom, right, top. All zero when there is none.
-const box = () => vec4(composer.x * size.x, composer.y * size.y, composer.z * size.x, composer.w * size.y)
+// The prompt box: left, bottom, right, top, y up. All zero when there is none.
+// A bottom above its top means the app counted from the top: turn it over.
+const flipped = () => composer.y > composer.w
+const box = () =>
+  vec4(
+    composer.x * size.x,
+    (flipped() ? 1 - composer.y : composer.y) * size.y,
+    composer.z * size.x,
+    (flipped() ? 1 - composer.w : composer.w) * size.y,
+  )
 const hasBox = () => composer.z > composer.x
 
 /* world, one texel per value:
@@ -388,9 +396,13 @@ const flakes: Buffer = buffer({ size: [FLAKES, 1], float: 32, filter: 'nearest' 
 })
 
 // Light or dark under this spot: the backdrop is light-dark(), so read it.
-const lightAt = (uv: number) => smoothstep(0.35, 0.65, dot(vec3(scene.sample(uv).rgb), vec3(0.299, 0.587, 0.114)))
+// The still scene's middle is bare sky (no flake there), so it is read alone: the
+// shader covers the rest of the still, its flakes and drift, with that sky.
+const SKY = vec2(0.5, 0.5)
+const sky = () => vec3(scene.sample(SKY).rgb)
+const lightAt = (_uv: number) => smoothstep(0.35, 0.65, dot(sky(), vec3(0.299, 0.587, 0.114)))
 
-// The snow banks on the floor and on the box: white, shaded toward the bottom.
+// The sky, and the snow banks on the floor and on the box: white, shaded toward the bottom.
 const banks = picture(p => {
   const c = box()
   const x = p.point.x
@@ -402,11 +414,11 @@ const banks = picture(p => {
     const disc = smoothstep(12, 11, length(k)) * 0.35
     const cross = smoothstep(1.4, 0.6, min(abs(k.x - k.y), abs(k.x + k.y)) * 0.7071) * smoothstep(6, 5, max(abs(k.x), abs(k.y)))
     const a = max(disc, cross * 0.9)
-    return vec4(vec3(ink) * a, a)
+    return vec4(mix(sky(), vec3(ink), a), 1)
   }
   const g = hasBox() && x > c.x && x < c.z && y > c.w - 2 ? vec2(c.w, depthAt(x, 1)) : vec2(0, depthAt(x, 0))
   const top = g.x + g.y
-  if (g.y < 0.3 || y > top + 1.5) return vec4(0)
+  if (g.y < 0.3 || y > top + 1.5) return vec4(sky(), 1)
   const light = lightAt(p.uv)
   const a = smoothstep(-0.8, 0.8, top - y)
   const deep = clamp((top - y) / 30, 0, 1)
@@ -414,7 +426,7 @@ const banks = picture(p => {
   const ink = vec3(mix(vec3(0.545, 0.549, 0.557), vec3(0.667, 0.788, 0.941), light))
   const rim = light * 0.35 * smoothstep(1.6, 0, abs(top - y - 0.6))
   const col = vec3(mix(body, ink, deep * mix(0.22, 0.4, light) + rim))
-  return vec4(col * a, a)
+  return vec4(mix(sky(), col, a), 1)
 })
 
 const fallingFlakes = shapes(
